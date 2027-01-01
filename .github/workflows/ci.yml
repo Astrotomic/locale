@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }} - ${{ matrix.dependencies }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5', '8.6']
+        dependencies: [prefer-lowest, prefer-stable]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl, mbstring
+          coverage: none
+      - run: composer validate --strict
+      - run: composer update --${{ matrix.dependencies }} --prefer-dist --no-progress --no-interaction
+      - run: composer test
+
+  quality:
+    name: ${{ matrix.command }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        command: [phpstan, 'rector --dry-run', 'fix --test']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring
+          coverage: none
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: composer ${{ matrix.command }}
+
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify distribution contents
+        run: |
+          git archive HEAD | tar -tf - > /tmp/locale-archive.txt
+          grep -Fx src/Country.php /tmp/locale-archive.txt
+          grep -Fx src/Language.php /tmp/locale-archive.txt
+          grep -Fx src/Locale.php /tmp/locale-archive.txt
+          grep -Fx composer.json /tmp/locale-archive.txt
+          grep -Fx LICENSE /tmp/locale-archive.txt
+          grep -Fx README.md /tmp/locale-archive.txt
+          if grep -E '^((tests|\.github)/|phpunit\.xml\.dist$|phpstan\.neon\.dist$|rector\.php$|pint\.json$)' /tmp/locale-archive.txt; then
+            exit 1
+          fi
