@@ -1,0 +1,61 @@
+{
+    "name": "astrotomic/locale",
+    "description": "Extensible ISO country, language and locale value objects for PHP.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "iso3166",
+        "iso639",
+        "country",
+        "language",
+        "locale",
+        "value-object"
+    ],
+    "homepage": "https://github.com/Astrotomic/locale",
+    "support": {
+        "issues": "https://github.com/Astrotomic/locale/issues",
+        "source": "https://github.com/Astrotomic/locale"
+    },
+    "require": {
+        "php": "^8.3",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "astrotomic/iso639": "^1.1.0",
+        "league/iso3166": "^4.5.1",
+        "psr/container": "^2.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.33.0",
+        "phpstan/phpstan": "^2.4.1",
+        "phpunit/phpunit": "^12.5 || ^13.0",
+        "rector/rector": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Astrotomic\\Locale\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "preferred-install": "dist",
+        "optimize-autoloader": true
+    },
+    "scripts": {
+        "test": "@php vendor/bin/phpunit",
+        "phpstan": "@php vendor/bin/phpstan analyse",
+        "rector": "@php vendor/bin/rector process",
+        "fix": "@php vendor/bin/pint",
+        "check": [
+            "@composer validate --strict",
+            "@test",
+            "@phpstan",
+            "@rector --dry-run",
+            "@fix --test"
+        ]
+    }
+}
